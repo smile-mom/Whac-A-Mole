@@ -1,9 +1,14 @@
 import tkinter as tk
 import random
 from PIL import Image, ImageTk
+import pygame
 
 root = tk.Tk()
 root.title("もぐら叩きゲーム")
+
+pygame.mixer.init()
+# hammer_sound = pygame.mixer.Sound("hammer.wav")
+hit_sound = pygame.mixer.Sound("sounds/ugya.wav")
 
 screen_width = root.winfo_screenwidth()
 screen_height = root.winfo_screenheight()
@@ -71,7 +76,7 @@ def go_up_mole(mole_id):#引数が必要！
     x, y = canvas.coords(mole_id)
     if y > target_y:
         canvas.coords(mole_id, x, y-5)
-        root.after(5, lambda:go_up_mole(mole_id))
+        root.after(50, lambda:go_up_mole(mole_id))
     else:#elseは必須。理由はnotionを確認
         go_down_mole(mole_id)
 
@@ -83,7 +88,7 @@ def go_down_mole(mole_id):
 
     if y < target_y:
         canvas.coords(mole_id, x, y+10)
-        root.after(10, lambda:go_down_mole(mole_id))
+        root.after(50, lambda:go_down_mole(mole_id))
     else:#elseは必須。理由はnotionを確認
         canvas.delete(mole_id)
         del active_moles[mole_id]
@@ -110,6 +115,7 @@ def whack(event):
             y - mole_size//2 <= event.y <= y + mole_size//2):
 
             score += 1
+            hit_sound.play()
             update_score_display()
 
             # バッテン目に変更
@@ -128,6 +134,8 @@ def open_result_window():
         level = "超人レベル"
     elif score >= 10:
         level = "凡人レベル"
+    else:
+        level = "見習いレベル"
 
     result_label = tk.Label(result_window, text=f"あなたのレベルは{level}です")
     result_label.pack()
